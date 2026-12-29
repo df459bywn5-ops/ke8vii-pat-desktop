@@ -4,3 +4,9 @@ repo/
 *.flatpak
 __pycache__/
 dist/
+
+# Local WebKit runtime state
+webkit/
+
+# KE8VII local recovery backups
+.ke8vii-traffic-backups/
