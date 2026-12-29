@@ -17,6 +17,7 @@ from gi.repository import Adw, Gio, GLib, Gtk, Soup, WebKit  # noqa: E402
 
 from . import state, varatables  # noqa: E402
 from .chrome import NavbarChrome  # noqa: E402
+from . import traffic  # KE8VII_TRAFFIC_V1
 
 STATUS_POLL_S = 3
 ZOOM_STEPS = [0.5, 0.67, 0.75, 0.8, 0.9, 1.0, 1.1, 1.25, 1.5, 1.75, 2.0]
@@ -97,6 +98,9 @@ class PatWindow(Adw.ApplicationWindow):
     def _build_ui(self):
         self.menu = Gio.Menu()
         section = Gio.Menu()
+        section.append(_("New Radiogram"), "win.new-radiogram")
+        section.append(_("Traffic Log"), "win.traffic-log")
+        section.append(_("Traffic Settings"), "win.traffic-settings")
         section.append(_("Pat _Configuration"), "win.configure")
         section.append(_("_Modems"), "win.modems")
         section.append(_("_Reload"), "win.reload")
@@ -159,6 +163,7 @@ class PatWindow(Adw.ApplicationWindow):
         self.webview.get_context().connect("initialize-notification-permissions",
                                            self._grant_notifications)
         self._setup_view(self.webview)
+        traffic.setup_main(self)
         self.webview.set_zoom_level(state.get("zoom", 1.0))
         self.webview.connect("load-failed", self._on_load_failed)
         self.webview.connect("web-process-terminated", lambda v, _r: v.reload())
@@ -212,6 +217,9 @@ class PatWindow(Adw.ApplicationWindow):
             action.connect("activate", lambda *_: callback())
             self.add_action(action)
 
+        add("new-radiogram", lambda: traffic.new_radiogram(self))
+        add("traffic-log", lambda: traffic.log_dialog(self))
+        add("traffic-settings", lambda: traffic.settings_dialog(self))
         add("reload", self._reload)
         add("configure", lambda: self._open_path("/ui/config"))
         add("zoom-in", lambda: self._zoom(+1))
@@ -359,6 +367,7 @@ class PatWindow(Adw.ApplicationWindow):
         # report back to the composer and close themselves.
         popup = WebKit.WebView(related_view=view)
         self._setup_view(popup)
+        traffic.setup_popup(self, popup)
         popup.set_zoom_level(view.get_zoom_level())
 
         win = Adw.Window(transient_for=self, default_width=900, default_height=700,
